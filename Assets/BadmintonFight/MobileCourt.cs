@@ -417,6 +417,11 @@ namespace BadmintonFight
             else
             {
                 Center(500, 210, 672, 80, "一時停止", 42, Navy);
+                if (Action(560, 300, 552, 86, "セーブ", Mint))
+                {
+                    OpenSave();
+                    return;
+                }
                 if (mode != ScreenMode.Match && Action(560, 405, 552, 95, "練習を中断して部活動へ", Gold))
                 {
                     mode = ScreenMode.Club;

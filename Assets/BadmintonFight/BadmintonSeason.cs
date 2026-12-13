@@ -7,7 +7,7 @@ namespace BadmintonFight
 {
     public sealed partial class BadmintonSeason : MonoBehaviour
     {
-        private enum ScreenMode { Opening, Club, School, Teammate, Tutorial, Steps, Smash, Match, Result, Growth, Ending, Intro, Rally }
+        private enum ScreenMode { Opening, Club, School, Teammate, Tutorial, Steps, Smash, Match, Result, Growth, Ending, Intro, Rally, Title, Save }
 
         private static readonly string[] Seasons = { "秋 → 冬", "冬 → 春", "春 → 夏" };
         private static readonly string[] Cups = { "新人戦", "桜杯", "学生日本選手権" };
@@ -26,7 +26,7 @@ namespace BadmintonFight
         private static readonly Color Soft = new Color32(177, 204, 219, 255);
         private static readonly Color Court = new Color32(24, 104, 91, 255);
 
-        private readonly SeasonProgress progress = new SeasonProgress();
+        [SerializeField] private SeasonProgress progress = new SeasonProgress();
         private static readonly string[] OpeningLines =
         {
             "今日から僕も部長だ。練習頑張るぞ",
@@ -133,6 +133,7 @@ namespace BadmintonFight
         private void Awake()
         {
             LoadMedia();
+            SetupTitle();
             portrait = Resources.Load<Texture2D>("BadmintonFight/boku");
             font = Font.CreateDynamicFontFromOSFont(new[] { "Yu Gothic", "Meiryo", "MS Gothic", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", "Droid Sans Japanese" }, 24);
         }
@@ -274,6 +275,12 @@ namespace BadmintonFight
             Matrix4x4 previous = GUI.matrix;
             Fill(0, 0, Screen.width, Screen.height, Ink);
             GUI.matrix = ViewMatrix(OnCourt ? 1672 : 1120, OnCourt ? 941 : 640);
+            if (mode == ScreenMode.Title || mode == ScreenMode.Save)
+            {
+                if (mode == ScreenMode.Title) DrawTitle(); else DrawSave();
+                GUI.matrix = previous;
+                return;
+            }
             if (OnCourt)
             {
                 DrawPlay();
@@ -288,7 +295,11 @@ namespace BadmintonFight
 
             Fill(32, 25, 6, 33, Mint);
             Text(51, 21, 600, 40, "BADMINTON FIGHT!", 28, Color.white, true);
-            Text(809, 27, 280, 30, "部長として挑む、最後の一年", 18, Soft);
+            if (mode == ScreenMode.Club)
+            {
+                if (Action(894, 12, 194, 54, "セーブ", Mint)) OpenSave();
+            }
+            else Text(809, 27, 280, 30, "部長として挑む、最後の一年", 18, Soft);
             Fill(32, 71, 1056, 1, Panel);
 
             switch (mode)

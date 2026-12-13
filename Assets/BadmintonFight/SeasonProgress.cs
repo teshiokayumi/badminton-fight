@@ -2,25 +2,28 @@ using System;
 
 namespace BadmintonFight
 {
+    [Serializable]
     internal sealed class SeasonProgress
     {
-        private readonly bool[] studied = new bool[3];
+        [UnityEngine.SerializeField] private bool[] studied = new bool[3];
 
         public const int DaysPerCup = 10;
         public const int ActionsPerDay = 2;
 
-        public int Stage { get; private set; }
-        public int Day { get; private set; } = 1;
-        public int ActionsLeft { get; private set; } = ActionsPerDay;
-        public bool CupDue { get; private set; }
+        [field: UnityEngine.SerializeField] public int Stage { get; private set; }
+        [field: UnityEngine.SerializeField] public int Day { get; private set; } = 1;
+        [field: UnityEngine.SerializeField] public int ActionsLeft { get; private set; } = ActionsPerDay;
+        [field: UnityEngine.SerializeField] public bool CupDue { get; private set; }
         public int DaysLeft => DaysPerCup - Day + 1;
-        public int Experience { get; private set; }
+        [field: UnityEngine.SerializeField] public int Experience { get; private set; }
         public int Level => 1 + Experience / 30;
         public int Tier => Level >= 5 ? 2 : Level >= 3 ? 1 : 0;
-        public int StepSkill { get; private set; }
-        public int SmashSkill { get; private set; }
-        public int Gauge { get; private set; }
-        public int Wins { get; private set; }
+        [field: UnityEngine.SerializeField] public int StepSkill { get; private set; }
+        [field: UnityEngine.SerializeField] public int SmashSkill { get; private set; }
+        [field: UnityEngine.SerializeField] public int Gauge { get; private set; }
+        [field: UnityEngine.SerializeField] public int Wins { get; private set; }
+
+        public bool IsPlayable => Stage >= 0 && Stage < 3 && Day >= 1 && Day <= DaysPerCup && ActionsLeft >= 0 && ActionsLeft <= ActionsPerDay && studied?.Length == 3;
 
         public bool CanStudy(int lesson) => !studied[lesson];
 
