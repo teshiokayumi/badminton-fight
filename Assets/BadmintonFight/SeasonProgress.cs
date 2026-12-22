@@ -24,6 +24,7 @@ namespace BadmintonFight
         [field: UnityEngine.SerializeField] public int Wins { get; private set; }
 
         public bool IsPlayable => Stage >= 0 && Stage < 3 && Day >= 1 && Day <= DaysPerCup && ActionsLeft >= 0 && ActionsLeft <= ActionsPerDay && studied?.Length == 3;
+        public bool IsFinished => Stage == 3 && studied?.Length == 3;
 
         public bool CanStudy(int lesson) => !studied[lesson];
 

@@ -134,6 +134,7 @@ namespace BadmintonFight
         {
             LoadMedia();
             SetupTitle();
+            SetupEnding();
             portrait = Resources.Load<Texture2D>("BadmintonFight/boku");
             font = Font.CreateDynamicFontFromOSFont(new[] { "Yu Gothic", "Meiryo", "MS Gothic", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", "Droid Sans Japanese" }, 24);
         }
@@ -240,7 +241,7 @@ namespace BadmintonFight
             ScreenMode next = ScreenMode.Club;
             if (progress.Stage == Cups.Length)
             {
-                finalWon = won && tier == 2;
+                finalWon = won;
                 next = ScreenMode.Ending;
             }
             else
@@ -250,6 +251,8 @@ namespace BadmintonFight
 
             if (progress.Level > oldLevel)
                 ShowGrowth(oldLevel, oldTier, "レベルアップ！", $"{completedCup}の経験が力になった。", $"経験値 +{(won ? 24 : 12)}", next);
+            else if (next == ScreenMode.Ending)
+                EnterEnding();
             else
                 mode = next;
         }
@@ -278,6 +281,12 @@ namespace BadmintonFight
             if (mode == ScreenMode.Title || mode == ScreenMode.Save)
             {
                 if (mode == ScreenMode.Title) DrawTitle(); else DrawSave();
+                GUI.matrix = previous;
+                return;
+            }
+            if (mode == ScreenMode.Ending && finalWon)
+            {
+                DrawVictory();
                 GUI.matrix = previous;
                 return;
             }
@@ -338,7 +347,7 @@ namespace BadmintonFight
                         progress.Stage == 2 ? "一年を振り返る" : "次の季節へ", NextSeason);
                     break;
                 case ScreenMode.Ending:
-                    DrawStory("夏・シーズン終了", finalWon ? "学生日本選手権 優勝！" : "最後の夏を終えて",
+                    DrawStory("夏・シーズン終了", "最後の夏を終えて",
                         $"最終レベル Lv.{progress.Level}　大会成績 {progress.Wins}/3 勝",
                         "授業での発見も、体育館で積み重ねた一歩も、君のプレーになった。",
                         "部長として駆け抜けた一年が、ここに幕を閉じる。", "秋からもう一度", ResetSeason);
@@ -533,7 +542,10 @@ namespace BadmintonFight
             Text(32, 255, 1056, 34, $"次のレベルまで　あと {30 - progress.Experience % 30} 経験値", 20, Soft);
             Meter(35, 303, 510, progress.Experience % 30 / 30f, Gold);
             if (DrawDialogue(growthTitle, growthLine, growthReward, "次へ", Gold))
-                mode = afterGrowth;
+            {
+                if (afterGrowth == ScreenMode.Ending) EnterEnding();
+                else mode = afterGrowth;
+            }
         }
 
         private bool DrawDialogue(string speaker, string line, string reward, string action, Color accent)
