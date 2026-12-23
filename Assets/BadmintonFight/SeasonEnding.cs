@@ -8,7 +8,6 @@ namespace BadmintonFight
         private VideoPlayer endingPlayer;
         private VideoClip victoryClip, defeatClip;
         private Texture2D victoryStill, defeatStill, winCut, defeatCut;
-        private float endingDeadline;
         private bool endingReady;
 
         private void SetupEnding()
@@ -34,7 +33,6 @@ namespace BadmintonFight
             endingPlayer.clip = finalWon ? victoryClip : defeatClip;
             endingReady = !endingPlayer.clip;
             if (endingReady) return;
-            endingDeadline = Time.unscaledTime + (float)endingPlayer.clip.length + 8;
             endingPlayer.Play();
         }
 
@@ -52,7 +50,6 @@ namespace BadmintonFight
 
         private void DrawEnding()
         {
-            if (!endingReady && Time.unscaledTime > endingDeadline) EndEndingMovie(endingPlayer);
             DrawPicture(!endingReady ? endingPlayer.texture : finalWon ? victoryStill : defeatStill);
             if (!endingReady)
             {

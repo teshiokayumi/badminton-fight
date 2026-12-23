@@ -9,7 +9,6 @@ namespace BadmintonFight
         private const string SaveKey = "badminton.season.save.v1";
         private VideoPlayer titlePlayer;
         private Texture2D titleStill;
-        private float titleDeadline;
         private bool titleReady, saved;
         private ScreenMode saveFrom;
         private SaveData slot;
@@ -48,7 +47,6 @@ namespace BadmintonFight
             slot = ReadSlot();
             mode = ScreenMode.Title;
             titleReady = !titlePlayer.clip;
-            titleDeadline = Time.unscaledTime + 18;
             if (!titleReady) titlePlayer.Play();
         }
 
@@ -66,7 +64,6 @@ namespace BadmintonFight
 
         private void DrawTitle()
         {
-            if (!titleReady && Time.unscaledTime > titleDeadline) EndTitleMovie(titlePlayer);
             Texture frame = titleReady ? titleStill : titlePlayer.texture;
             if (frame != null)
                 GUI.DrawTexture(new Rect(0, 0, 1120, 640), frame, ScaleMode.ScaleToFit);

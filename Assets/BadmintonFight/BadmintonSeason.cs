@@ -76,7 +76,6 @@ namespace BadmintonFight
         private AudioClip trainingMusic, schoolMusic, matchMusic;
         private Texture2D classroom, home;
         private VideoPlayer intro;
-        private float introDeadline;
         private void LoadMedia()
         {
             const string path = "BadmintonFight/Season/";
@@ -117,7 +116,6 @@ namespace BadmintonFight
         private void BeginMatch()
         {
             mode = ScreenMode.Intro;
-            introDeadline = Time.unscaledTime + 10f;
             if (intro.clip == null)
                 FinishIntro(intro);
             else
@@ -152,8 +150,7 @@ namespace BadmintonFight
 
         private void Update()
         {
-            if (mode == ScreenMode.Intro && Time.unscaledTime > introDeadline)
-                FinishIntro(intro);
+            WatchMovie();
             if (OnCourt)
                 UpdateCourt();
         }
