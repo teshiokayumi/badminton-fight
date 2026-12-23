@@ -7,7 +7,7 @@ namespace BadmintonFight
 {
     public sealed partial class BadmintonSeason : MonoBehaviour
     {
-        private enum ScreenMode { Opening, Club, School, Teammate, Tutorial, Steps, Smash, Match, Result, Growth, Ending, Intro, Rally, Title, Save }
+        private enum ScreenMode { Opening, Club, School, Teammate, Tutorial, Steps, Smash, Match, Result, Growth, Ending, Intro, Rally, Title, Save, CupPicture }
 
         private static readonly string[] Seasons = { "秋 → 冬", "冬 → 春", "春 → 夏" };
         private static readonly string[] Cups = { "新人戦", "桜杯", "学生日本選手権" };
@@ -231,6 +231,12 @@ namespace BadmintonFight
                 between = 0.9f;
         }
 
+        private void LeaveResult()
+        {
+            if (progress.Stage == Cups.Length - 1) NextSeason();
+            else mode = ScreenMode.CupPicture;
+        }
+
         private void NextSeason()
         {
             bool won = playerScore == 5;
@@ -284,9 +290,9 @@ namespace BadmintonFight
                 GUI.matrix = previous;
                 return;
             }
-            if (mode == ScreenMode.Ending && finalWon)
+            if (mode == ScreenMode.Ending || mode == ScreenMode.CupPicture)
             {
-                DrawVictory();
+                if (mode == ScreenMode.Ending) DrawEnding(); else DrawCupPicture();
                 GUI.matrix = previous;
                 return;
             }
@@ -344,13 +350,7 @@ namespace BadmintonFight
                         playerScore == 5 ? "勝利！" : "惜しくも敗退",
                         $"最終スコア　{playerScore} − {opponentScore}", pointNotice,
                         playerScore == 5 ? "勝利ボーナス　経験値 +24" : "出場ボーナス　経験値 +12",
-                        progress.Stage == 2 ? "一年を振り返る" : "次の季節へ", NextSeason);
-                    break;
-                case ScreenMode.Ending:
-                    DrawStory("夏・シーズン終了", "最後の夏を終えて",
-                        $"最終レベル Lv.{progress.Level}　大会成績 {progress.Wins}/3 勝",
-                        "授業での発見も、体育館で積み重ねた一歩も、君のプレーになった。",
-                        "部長として駆け抜けた一年が、ここに幕を閉じる。", "秋からもう一度", ResetSeason);
+                        progress.Stage == 2 ? "一年を振り返る" : "次の季節へ", LeaveResult);
                     break;
             }
             GUI.matrix = previous;

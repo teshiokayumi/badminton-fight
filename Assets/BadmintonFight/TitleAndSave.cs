@@ -23,6 +23,7 @@ namespace BadmintonFight
             public ScreenMode screen;
             public SeasonProgress progress;
             public bool stepsExplained, smashExplained, rallyExplained, returning, lob;
+            public bool finalLost; // Absent in older saves, whose only savable ending was a win.
             public int attempts, successes, playerScore, opponentScore, tier, speed;
             public float time, duration, between, nextDelay;
             public Vector2 feet, landing, rival, launch;
@@ -129,7 +130,7 @@ namespace BadmintonFight
             Text(48, 45, 1000, 68, "セーブ", 42, Color.white, true);
             Fill(48, 151, 1024, 300, Panel);
             Text(82, 171, 960, 51, SaveSummary(progress, "準備 "), 28, Mint, true);
-            string location = saveFrom == ScreenMode.Ending ? $"{Cups[Cups.Length - 1]}　勝利" :
+            string location = saveFrom == ScreenMode.Ending ? $"{Cups[Cups.Length - 1]}　{(finalWon ? "勝利" : "敗退")}" :
                 saveFrom == ScreenMode.Match ? $"試合中　{playerScore} − {opponentScore}" :
                 saveFrom == ScreenMode.Club ? $"部活動　残り行動 {progress.ActionsLeft}回" : $"{DrillName(saveFrom)}練習　{attempts}回終了";
             Text(82, 235, 960, 41, location, 24, Color.white);
@@ -160,6 +161,7 @@ namespace BadmintonFight
                 rallyExplained = this.rallyExplained,
                 returning = this.returning,
                 lob = this.lob,
+                finalLost = saveFrom == ScreenMode.Ending && !finalWon,
                 attempts = this.attempts,
                 successes = this.successes,
                 playerScore = this.playerScore,
@@ -219,7 +221,7 @@ namespace BadmintonFight
             overlay = OnCourt ? Overlay.Pause : Overlay.None;
             if (mode == ScreenMode.Ending)
             {
-                finalWon = true;
+                finalWon = !data.finalLost;
                 EnterEnding();
             }
         }
