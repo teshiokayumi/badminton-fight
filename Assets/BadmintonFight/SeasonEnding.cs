@@ -6,23 +6,17 @@ namespace BadmintonFight
     public sealed partial class BadmintonSeason
     {
         private VideoPlayer endingPlayer;
-        private VideoClip victoryClip, defeatClip;
         private Texture2D victoryStill, defeatStill, winCut, defeatCut;
         private bool endingReady;
 
         private void SetupEnding()
         {
             const string path = "BadmintonFight/Season/";
-            victoryClip = Resources.Load<VideoClip>(path + "ending_victory");
-            defeatClip = Resources.Load<VideoClip>(path + "ending_defeat");
             victoryStill = Resources.Load<Texture2D>(path + "ending_victory_still");
             defeatStill = Resources.Load<Texture2D>(path + "ending_defeat_still");
             winCut = Resources.Load<Texture2D>(path + "win");
             defeatCut = Resources.Load<Texture2D>(path + "def");
-            endingPlayer = gameObject.AddComponent<VideoPlayer>();
-            endingPlayer.playOnAwake = false;
-            endingPlayer.renderMode = VideoRenderMode.APIOnly;
-            endingPlayer.audioOutputMode = VideoAudioOutputMode.Direct;
+            endingPlayer = AddMovie("ending_victory");
             endingPlayer.loopPointReached += EndEndingMovie;
             endingPlayer.errorReceived += EndingError;
         }
@@ -30,9 +24,8 @@ namespace BadmintonFight
         private void EnterEnding()
         {
             mode = ScreenMode.Ending;
-            endingPlayer.clip = finalWon ? victoryClip : defeatClip;
-            endingReady = !endingPlayer.clip;
-            if (endingReady) return;
+            endingPlayer.url = MovieUrl(finalWon ? "ending_victory" : "ending_defeat");
+            endingReady = false;
             endingPlayer.Play();
         }
 
@@ -50,7 +43,9 @@ namespace BadmintonFight
 
         private void DrawEnding()
         {
-            DrawPicture(!endingReady ? endingPlayer.texture : finalWon ? victoryStill : defeatStill);
+            if (endingReady) DrawPicture(finalWon ? victoryStill : defeatStill);
+            else if (HasPicture(endingPlayer)) DrawPicture(endingPlayer.texture);
+            else Text(460, 290, 300, 60, "読み込み中…", 30, Soft);
             if (!endingReady)
             {
                 if (Action(912, 560, 176, 58, "スキップ", Soft)) EndEndingMovie(endingPlayer);

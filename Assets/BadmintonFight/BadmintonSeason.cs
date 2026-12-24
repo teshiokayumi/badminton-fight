@@ -89,11 +89,7 @@ namespace BadmintonFight
             music.loop = true;
             music.volume = 0.45f;
 
-            intro = gameObject.AddComponent<VideoPlayer>();
-            intro.playOnAwake = false;
-            intro.renderMode = VideoRenderMode.APIOnly;
-            intro.audioOutputMode = VideoAudioOutputMode.Direct;
-            intro.clip = Resources.Load<VideoClip>(path + "001");
+            intro = AddMovie("001");
         }
 
         private void LateUpdate()
@@ -116,10 +112,7 @@ namespace BadmintonFight
         private void BeginMatch()
         {
             mode = ScreenMode.Intro;
-            if (intro.clip == null)
-                FinishIntro(intro);
-            else
-                intro.Play();
+            intro.Play();
         }
 
         private void IntroError(VideoPlayer player, string message)
@@ -134,7 +127,8 @@ namespace BadmintonFight
             SetupTitle();
             SetupEnding();
             portrait = Resources.Load<Texture2D>("BadmintonFight/boku");
-            font = Font.CreateDynamicFontFromOSFont(new[] { "Yu Gothic", "Meiryo", "MS Gothic", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", "Droid Sans Japanese" }, 24);
+            // Bundled because browsers cannot use the fonts installed on the player's device.
+            font = Resources.Load<Font>("BadmintonFight/Fonts/NotoSansJP-Medium");
         }
 
         private void OnDestroy()
@@ -144,8 +138,6 @@ namespace BadmintonFight
                 intro.loopPointReached -= FinishIntro;
                 intro.errorReceived -= IntroError;
             }
-            if (font != null)
-                Destroy(font);
         }
 
         private void Update()
@@ -317,7 +309,7 @@ namespace BadmintonFight
             switch (mode)
             {
                 case ScreenMode.Intro:
-                    if (intro.texture != null)
+                    if (HasPicture(intro))
                         GUI.DrawTexture(new Rect(0, 0, 1120, 640), intro.texture, ScaleMode.ScaleToFit);
                     else
                         Text(396, 280, 600, 60, "まもなく試合開始！", 34, Gold, true);

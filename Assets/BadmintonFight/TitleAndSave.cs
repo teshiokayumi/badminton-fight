@@ -9,7 +9,7 @@ namespace BadmintonFight
         private const string SaveKey = "badminton.season.save.v1";
         private VideoPlayer titlePlayer;
         private Texture2D titleStill;
-        private bool titleReady, saved;
+        private bool titleReady, titleWaiting, saved;
         private ScreenMode saveFrom;
         private SaveData slot;
         private string saveMessage;
@@ -32,13 +32,11 @@ namespace BadmintonFight
         private void SetupTitle()
         {
             titleStill = Resources.Load<Texture2D>("BadmintonFight/Season/TitleStill");
-            titlePlayer = gameObject.AddComponent<VideoPlayer>();
-            titlePlayer.playOnAwake = false;
-            titlePlayer.renderMode = VideoRenderMode.APIOnly;
-            titlePlayer.audioOutputMode = VideoAudioOutputMode.Direct;
-            titlePlayer.clip = Resources.Load<VideoClip>("BadmintonFight/Season/title");
+            titlePlayer = AddMovie("title");
             titlePlayer.loopPointReached += EndTitleMovie;
             titlePlayer.errorReceived += TitleError;
+            // Browsers block movies with sound until the player has pressed something.
+            titleWaiting = Application.platform == RuntimePlatform.WebGLPlayer;
             EnterTitle();
         }
 
@@ -46,8 +44,8 @@ namespace BadmintonFight
         {
             slot = ReadSlot();
             mode = ScreenMode.Title;
-            titleReady = !titlePlayer.clip;
-            if (!titleReady) titlePlayer.Play();
+            titleReady = false;
+            if (!titleWaiting) titlePlayer.Play();
         }
 
         private void TitleError(VideoPlayer player, string message)
@@ -64,9 +62,18 @@ namespace BadmintonFight
 
         private void DrawTitle()
         {
-            Texture frame = titleReady ? titleStill : titlePlayer.texture;
+            Texture frame = titleReady || titleWaiting || !HasPicture(titlePlayer) ? titleStill : titlePlayer.texture;
             if (frame != null)
                 GUI.DrawTexture(new Rect(0, 0, 1120, 640), frame, ScaleMode.ScaleToFit);
+            if (titleWaiting)
+            {
+                if (Action(380, 541, 360, 70, "タップしてスタート", Gold))
+                {
+                    titleWaiting = false;
+                    titlePlayer.Play();
+                }
+                return;
+            }
             if (!titleReady)
             {
                 if (Action(912, 560, 176, 58, "スキップ", Soft)) EndTitleMovie(titlePlayer);
